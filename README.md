@@ -53,12 +53,21 @@ The UI follows your system language: Chinese if Chinese comes first in your pref
 open -n ~/Applications/MacSweep.app --args -AppleLanguages '(en)'
 ```
 
+## Download
+
+Get **MacSweep.dmg** from [Releases](https://github.com/shepherd2047/mac-sweep/releases), open it and drag MacSweep into Applications.
+Universal (Apple silicon + Intel), macOS 14 or later.
+
+MacSweep isn't notarized, so macOS blocks it the first time you open it.
+Go to *System Settings › Privacy & Security* and click **Open Anyway**.
+
 ## Build
 
 Needs only the Command Line Tools (Swift 6); Xcode is not required. macOS 14 or later.
 
 ```bash
 ./scripts/build-app.sh --install   # build dist/MacSweep.app and copy it to ~/Applications
+./scripts/make-dmg.sh              # build dist/MacSweep.dmg for distribution
 swift build && .build/debug/MacSweep --dump   # print all cleanup scan results in the terminal
 open -n ~/Applications/MacSweep.app --args --space /tmp/space.txt   # write the space analysis to a file
 ```

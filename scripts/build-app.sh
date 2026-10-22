@@ -3,11 +3,13 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-swift build -c release
+ARCHS=(--arch arm64 --arch x86_64)   # universal: Apple silicon + Intel
+swift build -c release $ARCHS
+BIN=$(swift build -c release $ARCHS --show-bin-path)
 APP=dist/MacSweep.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/MacSweep "$APP/Contents/MacOS/MacSweep"
+cp "$BIN/MacSweep" "$APP/Contents/MacOS/MacSweep"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 VERSION=$(git describe --tags --always 2>/dev/null || echo 0.1)
