@@ -174,6 +174,16 @@ struct ItemRow: View {
                     .lineLimit(1).truncationMode(.middle)
             }
             Spacer(minLength: 16)
+            if let p = item.paths.first {
+                Button { WebLookup.open(p) } label: {
+                    Label(tr("搜一搜", "Look up"), systemImage: "globe")
+                        .font(.caption.weight(.medium))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .opacity(hover ? 1 : 0)
+                .help(tr("上网搜索这是什么、删了有没有影响", "Search the web for what this is and whether it's safe to delete"))
+            }
             VStack(alignment: .trailing, spacing: 6) {
                 Text(formatBytes(item.size))
                     .font(.rounded(15, .semibold)).monospacedDigit()
@@ -208,6 +218,9 @@ struct ItemMenu: View {
 
     var body: some View {
         Button(tr("在访达中显示", "Show in Finder")) { store.reveal(item) }
+        if let p = item.paths.first {
+            Button(tr("上网搜一搜这是什么", "Look Up Online")) { WebLookup.open(p) }
+        }
         Button(tr("拷贝路径", "Copy Path")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(item.paths.map(\.path).joined(separator: "\n"), forType: .string)

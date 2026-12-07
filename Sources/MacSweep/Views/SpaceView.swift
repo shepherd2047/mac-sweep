@@ -252,13 +252,16 @@ struct PartRow: View {
                 .font(.caption).foregroundStyle(.tertiary).monospacedDigit()
             Text(formatBytes(part.size)).font(.callout.monospacedDigit()).frame(width: 80, alignment: .trailing)
             if let p = part.path {
+                Button { WebLookup.open(URL(fileURLWithPath: p)) } label: { Image(systemName: "globe") }
+                    .buttonStyle(.borderless)
+                    .help(tr("上网搜一搜这是什么", "Look up online"))
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: p)])
                 } label: { Image(systemName: "magnifyingglass") }
                 .buttonStyle(.borderless)
                 .help(tr("在访达中显示", "Show in Finder"))
             } else {
-                Color.clear.frame(width: 16)
+                Color.clear.frame(width: 40)
             }
         }
         .padding(.vertical, 5)
@@ -361,6 +364,7 @@ struct FolderRow: View {
         .onHover { hover = $0 }
         .contextMenu {
             Button(tr("在访达中显示", "Show in Finder")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: node.path)]) }
+            Button(tr("上网搜一搜这是什么", "Look Up Online")) { WebLookup.open(URL(fileURLWithPath: node.path)) }
             Button(tr("拷贝路径", "Copy path")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(node.path, forType: .string)
