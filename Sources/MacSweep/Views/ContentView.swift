@@ -52,7 +52,13 @@ struct ContentView: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 230, ideal: 250)
-            .safeAreaInset(edge: .bottom) { TrashFooter().padding(10) }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 6) {
+                    UpdateFooter()
+                    TrashFooter()
+                }
+                .padding(10)
+            }
         } detail: {
             ZStack(alignment: .bottom) {
                 switch pane {
@@ -216,5 +222,42 @@ struct CleanBar: View {
         } message: {
             Text(tr("文件会移到废纸篓，清倒前都能恢复。git worktree 和 brew 包会用 git / brew 自己的命令移除。App Store 安装的软件可能会要求输入管理员密码。", "Files go to the Trash and can be restored until you empty it. Git worktrees and brew packages are removed with git / brew. App Store apps may ask for your admin password."))
         }
+    }
+}
+
+/// Version line with a button to check for, download and install a newer release.
+struct UpdateFooter: View {
+    @EnvironmentObject var updater: Updater
+
+    var body: some View {
+        HStack(spacing: 8) {
+            switch updater.state {
+            case .available(let v, _):
+                Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+                Text(tr("新版本 \(v)", "Version \(v) available")).font(.caption.weight(.medium))
+                Spacer()
+                Button(tr("更新", "Update")) { Task { await updater.install() } }
+                    .controlSize(.small).buttonStyle(.borderedProminent)
+            case .checking, .downloading, .installing:
+                ProgressView().controlSize(.mini)
+                Text(updater.state == .checking ? tr("正在检查更新…", "Checking…")
+                     : updater.state == .downloading ? tr("正在下载…", "Downloading…")
+                     : tr("正在安装，即将重启…", "Installing, relaunching…"))
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+            default:
+                Text("MacSweep \(Updater.currentVersion)").font(.caption).foregroundStyle(.secondary)
+                if updater.state == .upToDate {
+                    Text(tr("· 已是最新", "· up to date")).font(.caption).foregroundStyle(.tertiary)
+                } else if case .failed(let msg) = updater.state {
+                    Text("· \(msg)").font(.caption).foregroundStyle(.red).lineLimit(1)
+                }
+                Spacer()
+                Button(tr("检查更新", "Check for Updates")) { Task { await updater.check() } }
+                    .controlSize(.small).buttonStyle(.borderless)
+            }
+        }
+        .padding(.horizontal, 10)
+        .task { if updater.state == .idle { await updater.check(silent: true) } }
     }
 }

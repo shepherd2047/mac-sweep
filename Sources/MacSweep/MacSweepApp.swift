@@ -5,6 +5,7 @@ import SwiftUI
 struct MacSweepApp: App {
     @StateObject private var store = Store()
     @StateObject private var space = SpaceModel()
+    @StateObject private var updater = Updater()
 
     init() {
         let args = CommandLine.arguments
@@ -20,6 +21,7 @@ struct MacSweepApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(space)
+                .environmentObject(updater)
                 .frame(minWidth: 860, minHeight: 560)
                 .onAppear { NSApp.activate(ignoringOtherApps: true) }
         }
