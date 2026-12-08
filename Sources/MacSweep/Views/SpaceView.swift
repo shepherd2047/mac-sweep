@@ -177,6 +177,18 @@ struct OwnerRow: View {
     let expanded: Bool
     let toggle: () -> Void
     @State private var hover = false
+    @State private var removing: InstalledApp?
+
+    /// The .app this owner is, if it's a third-party app that can be uninstalled.
+    private var appBundle: InstalledApp? {
+        guard owner.bucket == .apps else { return nil }
+        let candidates = [owner.iconURL?.path] + owner.parts.map(\.path)
+        guard let p = candidates.compactMap({ $0 }).first(where: { $0.hasSuffix(".app") && !$0.hasPrefix("/System/") }) else { return nil }
+        let url = URL(fileURLWithPath: p)
+        let id = Bundle(url: url)?.bundleIdentifier
+        if id?.lowercased().hasPrefix("com.apple.") == true || url.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL { return nil }
+        return InstalledApp(url: url, bundleID: id, name: owner.name)
+    }
 
     private var summary: String {
         if !owner.note.isEmpty { return owner.note }
@@ -193,6 +205,13 @@ struct OwnerRow: View {
                     Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer(minLength: 16)
+                if let app = appBundle {
+                    Button { removing = app } label: {
+                        Label(tr("彻底卸载", "Uninstall"), systemImage: "trash").font(.caption.weight(.medium))
+                    }
+                    .buttonStyle(.bordered).controlSize(.small).tint(.red)
+                    .opacity(hover || expanded ? 1 : 0)
+                }
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(formatBytes(owner.total)).font(.rounded(15, .semibold)).monospacedDigit()
                     Capsule().fill(Color.primary.opacity(0.08)).frame(width: 110, height: 5)
@@ -212,6 +231,9 @@ struct OwnerRow: View {
             .contentShape(Rectangle())
             .onTapGesture { withAnimation(.snappy(duration: 0.2)) { toggle() } }
             .onHover { hover = $0 }
+            .sheet(item: $removing) { app in
+                AppRemoval(app: app, extra: owner.parts.compactMap { $0.path.map { URL(fileURLWithPath: $0) } })
+            }
 
             if expanded {
                 VStack(spacing: 0) {
@@ -252,9 +274,8 @@ struct PartRow: View {
                 .font(.caption).foregroundStyle(.tertiary).monospacedDigit()
             Text(formatBytes(part.size)).font(.callout.monospacedDigit()).frame(width: 80, alignment: .trailing)
             if let p = part.path {
-                Button { WebLookup.open(URL(fileURLWithPath: p)) } label: { Image(systemName: "globe") }
+                AskButton(path: URL(fileURLWithPath: p), size: part.size, note: part.label, compact: true)
                     .buttonStyle(.borderless)
-                    .help(tr("上网搜一搜这是什么", "Look up online"))
                 Button {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: p)])
                 } label: { Image(systemName: "magnifyingglass") }
@@ -348,6 +369,8 @@ struct FolderRow: View {
                 else if node.unreadable { Text(tr("无法读取", "Unreadable")).font(.caption).foregroundStyle(.tertiary) }
             }
             Spacer(minLength: 12)
+            AskButton(path: URL(fileURLWithPath: node.path), size: node.size, note: owner ?? "", compact: true)
+                .buttonStyle(.borderless)
             Capsule().fill(Color.primary.opacity(0.08)).frame(width: 140, height: 6)
                 .overlay(alignment: .leading) {
                     Capsule().fill(Bucket.personal.gradient)

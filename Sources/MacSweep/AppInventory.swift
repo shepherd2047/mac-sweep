@@ -141,3 +141,7 @@ final class AppInventory: @unchecked Sendable {
         return appNameByID.first { $0.key.hasPrefix(vendor + ".") }?.value
     }
 }
+
+extension InstalledApp: Identifiable {
+    var id: String { url.path }
+}

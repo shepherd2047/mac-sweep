@@ -122,6 +122,11 @@ final class Store: ObservableObject {
         cleaning = false
     }
 
+    func record(_ entry: LogEntry) {
+        log.insert(entry, at: 0)
+        refreshDisk()
+    }
+
     func emptyTrash() {
         if Cleaner.emptyTrash() {
             log.insert(LogEntry(ok: true, title: tr("已清倒废纸篓", "Emptied Trash"), detail: "", freed: trashSize ?? 0), at: 0)

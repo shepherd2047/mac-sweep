@@ -36,5 +36,7 @@ struct MacSweepApp: App {
                     .disabled(store.isScanning)
             }
         }
+
+        Settings { AdvisorSettings() }
     }
 }

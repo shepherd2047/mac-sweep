@@ -175,14 +175,10 @@ struct ItemRow: View {
             }
             Spacer(minLength: 16)
             if let p = item.paths.first {
-                Button { WebLookup.open(p) } label: {
-                    Label(tr("搜一搜", "Look up"), systemImage: "globe")
-                        .font(.caption.weight(.medium))
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
-                .opacity(hover ? 1 : 0)
-                .help(tr("上网搜索这是什么、删了有没有影响", "Search the web for what this is and whether it's safe to delete"))
+                AskButton(path: p, size: item.size, lastUsed: item.lastUsed, note: item.reason)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .opacity(hover || Advisor.cached(p.path) != nil ? 1 : 0)
             }
             VStack(alignment: .trailing, spacing: 6) {
                 Text(formatBytes(item.size))
